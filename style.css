@@ -769,6 +769,15 @@ select option {
     display: inline-block;
 }
 
+.factFamily {
+    display: block;
+    font-size: 0.45em;
+    font-weight: 800;
+    opacity: 0.85;
+    margin-top: 10px;
+    color: var(--text);
+}
+
 #questExpr {
     font-size: 80px;
     font-weight: 1000;

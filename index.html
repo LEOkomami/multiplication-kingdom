@@ -56,19 +56,29 @@
     <section class="card">
       <div class="hd">
         <div class="controls">
-          <span class="pill">כיבוש: <b id="progressPct">0%</b></span>
-          <span class="pill">רצף נכון: <b id="streak">0</b></span>
+          <span class="pill"><span data-t="progressLabel">כיבוש:</span> <b id="progressPct">0%</b></span>
+          <span class="pill"><span data-t="streakLabel">רצף בונוס:</span> <b id="streak">0</b></span>
         </div>
       </div>
 
       <div class="hd">
         <div class="select">
           <label class="pill">
+            <span data-t="operationLabel">פעולה:</span>
+            <select id="operation">
+              <option value="multiply" selected data-t="opMultiply">× כפל</option>
+              <option value="divide" data-t="opDivide">÷ חילוק</option>
+            </select>
+          </label>
+          <label class="pill">
             <span data-t="maxNLabel">לוח עד:</span>
             <select id="maxN">
+              <option value="5">5</option>
+              <option value="8">8</option>
               <option value="10" selected>10</option>
               <option value="12">12</option>
             </select>
+          </label>
         </div>
       </div>
 
@@ -147,7 +157,6 @@
               <button class="btn primary" id="createProfileBtn" data-t="createBtn" type="button">צור וכנס
                 לממלכה</button>
             </div>
-            <div class="profiles" id="profilesList" style="margin-top:20px;"></div>
           </div>
           <div class="note" style="margin-top:10px;">
             טיפ: אפשר ליצור גם פרופיל לאחות, או מצב "אורח" בשביל חברים.
@@ -322,7 +331,7 @@
 
   <footer
     style="text-align:center; padding: 20px 0; color: rgba(255,255,255,0.3); font-weight: 900; letter-spacing: 2px; font-size: 14px;">
-    <div></div>A KONAMI APP</div>
+    <div>A KONAMI APP</div>
     <a href="https://buymeacoffee.com/leokonami" target="_blank"
       style="display:inline-flex; align-items:center; gap:6px; margin-top:8px; text-decoration:none; color:rgba(255,209,102,0.6); font-size:12px; transition:opacity 0.2s;">
       <span style="font-size:16px;">☕</span> Buy me a coffee
@@ -337,15 +346,12 @@
 
       const els = {
         grid: document.getElementById("grid"),
-        qExpr: document.getElementById("qExpr") || {},
-        qStory: document.getElementById("qStory") || {},
-        targetCell: document.getElementById("targetCell") || {},
-        newRoundBtn: document.getElementById("newRoundBtn") || {},
         resetProfileBtn: document.getElementById("resetProfileBtn"),
         streak: document.getElementById("streak"),
         progressPct: document.getElementById("progressPct"),
         totalPoints: document.getElementById("totalPoints"),
         maxN: document.getElementById("maxN"),
+        operation: document.getElementById("operation"),
         collection: document.getElementById("collection"),
         animalsCount: document.getElementById("animalsCount"),
         bonusAnswerInput: document.getElementById("bonusAnswerInput"),
@@ -397,7 +403,6 @@
         prestigeSection: document.getElementById("prestigeSection"),
         prestigeBtn: document.getElementById("prestigeBtn"),
       };
-      els.feedback = document.getElementById("feedback") || {};
 
       const animalPool = [
         { emoji: "🦊", name: "שועל ערפל", id: "fox" },
@@ -420,6 +425,30 @@
         { emoji: "🐸", name: "צפרדע טל", id: "frog" },
         { emoji: "🦜", name: "תוכי צבע", id: "parrot" },
         { emoji: "🦋", name: "פרפר קסם", id: "butterfly" },
+        { emoji: "🐨", name: "קואלה חלומות", id: "koala" },
+        { emoji: "🦅", name: "נשר שמיים", id: "eagle" },
+        { emoji: "🦢", name: "ברבור אגם", id: "swan" },
+        { emoji: "🦚", name: "טווס קשת", id: "peacock" },
+        { emoji: "🦩", name: "פלמינגו זריחה", id: "flamingo" },
+        { emoji: "🐢", name: "צב סלע", id: "turtle" },
+        { emoji: "🐙", name: "תמנון צלילים", id: "octopus" },
+        { emoji: "🦀", name: "סרטן חוף", id: "crab" },
+        { emoji: "🐋", name: "לווייתן שירה", id: "whale" },
+        { emoji: "🦈", name: "כריש גלים", id: "shark" },
+        { emoji: "🐆", name: "נמר צל", id: "leopard" },
+        { emoji: "🦌", name: "אייל אור", id: "deer" },
+        { emoji: "🐘", name: "פיל חכמה", id: "elephant" },
+        { emoji: "🦏", name: "קרנף אבן", id: "rhino" },
+        { emoji: "🦛", name: "היפופוטם נהר", id: "hippo" },
+        { emoji: "🐪", name: "גמל כוכבים", id: "camel" },
+        { emoji: "🦘", name: "קנגורו קפיץ", id: "kangaroo" },
+        { emoji: "🦥", name: "עצלן עננים", id: "sloth" },
+        { emoji: "🐧", name: "פינגווין קרח", id: "penguin" },
+        { emoji: "🦭", name: "כלב ים בועות", id: "seal" },
+        { emoji: "🦫", name: "בונה נחל", id: "beaver" },
+        { emoji: "🐿️", name: "סנאי אגוזים", id: "squirrel" },
+        { emoji: "🦇", name: "עטלף לילה", id: "bat" },
+        { emoji: "🐝", name: "דבורת דבש", id: "bee" },
       ];
 
       function getNextAnimalFor(key) {
@@ -430,14 +459,6 @@
         if (!next) next = pick(animalPool);
         return { ...next, key };
       }
-
-      const storyTemplates = [
-        "השער ליער נפתח רק אם תפתרי את הקסם הזה.",
-        "חיית פנטזיה מתחבאת כאן, צריך את התוצאה כדי להזמין אותה.",
-        "הדרקון הקטן מבקש סיסמה, רק כפל יפתח את הדלת.",
-        "הקוסמת של היער שומרת על תא הזה, בואי נעזור לה עם כפל.",
-        "רמז קטן: תוצאה נכונה, ותצטרפי עוד חיה לאוסף.",
-      ];
 
       function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
       function now() { return Date.now(); }
@@ -886,7 +907,7 @@
         const game = questGames[pick(types)];
 
         els.questTitle.textContent = t(game.titleKey);
-        els.questExpr.textContent = `${a} × ${b}`;
+        els.questExpr.textContent = currentOp().expr(a, b);
         els.questInstruction.textContent = t(game.instrKey);
         els.qHelpText.textContent = t("help_" + (game.id || Object.keys(questGames).find(k => questGames[k] === game)));
         els.qHelpContent.style.display = "none";
@@ -894,15 +915,16 @@
         els.bonusAnswerInput.value = "";
         els.finishChallengeBtn.style.display = "none";
         els.challengeModal.style.display = "flex";
-        gtag('event', 'level_start', { level_name: `${a}x${b}`, max_n: state.maxN });
+        gtag('event', 'level_start', { level_name: `${state.operation === "divide" ? "div_" : ""}${a}x${b}`, max_n: state.maxN });
 
         game.run(els.questContainer, () => {
           setTimeout(() => {
             const val = els.bonusAnswerInput.value.trim();
             const typed = val === "" ? NaN : Number(val);
+            const answer = currentOp().answer(a, b);
             // logic: empty => skipped (no bonus), correct => +3, wrong => +1 but with error msg
-            const bonusCorrect = !Number.isNaN(typed) && typed === (a * b);
-            const bonusWrong = !Number.isNaN(typed) && typed !== (a * b);
+            const bonusCorrect = !Number.isNaN(typed) && typed === answer;
+            const bonusWrong = !Number.isNaN(typed) && typed !== answer;
 
             const points = bonusCorrect ? 3 : 1;
             showSuccessOverlay(a, b, points, bonusWrong);
@@ -913,7 +935,7 @@
             setTimeout(() => {
               closeModalWithAnimation(els.challengeModal, () => {
                 // markDone adds 3 if bonusCorrect is true, 1 otherwise
-                markDone(a, b, animal, bonusCorrect);
+                markDone(a, b, animal, bonusCorrect, bonusWrong);
                 save();
                 newRound();
               });
@@ -923,10 +945,16 @@
       }
 
       function showSuccessOverlay(a, b, points, bonusWrong) {
-        els.successOverlayExpr.textContent = `${a} × ${b} = ${a * b}`;
+        const op = currentOp();
+        if (state.operation === "divide") {
+          // Fact family: link the division back to the multiplication the child already knows
+          els.successOverlayExpr.innerHTML = `${op.equation(a, b)}<div class="factFamily mathExpr">${OPERATIONS.multiply.equation(a, b)}</div>`;
+        } else {
+          els.successOverlayExpr.textContent = op.equation(a, b);
+        }
 
         if (bonusWrong) {
-          els.successOverlayPoints.innerHTML = `<span style="color:var(--bad); display:block; margin-bottom:10px;">${t("bonusWrongMsg", { n: a * b })}</span>+1 ${t("scorePoints")}`;
+          els.successOverlayPoints.innerHTML = `<span style="color:var(--bad); display:block; margin-bottom:10px;">${t("bonusWrongMsg", { n: op.answer(a, b) })}</span>+1 ${t("scorePoints")}`;
         } else {
           els.successOverlayPoints.textContent = t("successPoints", { n: points });
         }
@@ -953,8 +981,8 @@
         activeProfileId: null,
         profiles: {},
 
-        mode: "quest",
         maxN: 10,
+        operation: "multiply",
         soundEnabled: true,
         lang: "he",
 
@@ -1016,6 +1044,7 @@
         els.resetProfileBtn.addEventListener("click", resetActiveProfile);
 
         els.maxN.addEventListener("change", setMaxN);
+        els.operation.addEventListener("change", setOperation);
 
         els.profilesBtn.addEventListener("click", openProfilesModal);
         els.closeModalBtn.addEventListener("click", closeProfilesModal);
@@ -1077,6 +1106,7 @@
           createdAt: now(),
           settings: {
             maxN: 10,
+            operation: "multiply",
           },
           stats: {
             correct: 0,
@@ -1135,16 +1165,56 @@
         if (!p) return;
         state.maxN = clamp(Number(p.settings.maxN || 10), 2, 12);
         els.maxN.value = String(state.maxN);
+        state.operation = p.settings.operation === "divide" ? "divide" : "multiply";
+        els.operation.value = state.operation;
       }
 
       function updateProfileSettingsFromGlobal() {
         const p = getActiveProfile();
         if (!p) return;
         p.settings.maxN = state.maxN;
+        p.settings.operation = state.operation;
         save();
       }
 
-      function cellKey(a, b) { return a + "," + b; }
+      // Operation descriptor: division questions are generated from products
+      // ((a*b) ÷ a = b), so answers are always whole numbers on the same grid.
+      const OPERATIONS = {
+        multiply: {
+          keyPrefix: "",
+          symbol: "×",
+          expr: (a, b) => `${a} × ${b}`,
+          shortExpr: (a, b) => `${a}×${b}`,
+          answer: (a, b) => a * b,
+          equation: (a, b) => `${a} × ${b} = ${a * b}`,
+        },
+        divide: {
+          keyPrefix: "d:",
+          symbol: "÷",
+          expr: (a, b) => `${a * b} ÷ ${a}`,
+          shortExpr: (a, b) => `${a * b}÷${a}`,
+          answer: (a, b) => b,
+          equation: (a, b) => `${a * b} ÷ ${a} = ${b}`,
+        },
+      };
+
+      function currentOp() {
+        return OPERATIONS[state.operation] || OPERATIONS.multiply;
+      }
+
+      // Multiplication keys stay "a,b" so existing saves keep their progress;
+      // division cells are stored as "d:a,b" in the same done map.
+      function cellKey(a, b) { return currentOp().keyPrefix + a + "," + b; }
+
+      function parseCellKey(key) {
+        const division = key.startsWith("d:");
+        const [a, b] = (division ? key.slice(2) : key).split(",").map(Number);
+        return { a, b, division };
+      }
+
+      function isKeyForCurrentOp(key) {
+        return key.startsWith("d:") === (state.operation === "divide");
+      }
 
       function totalCells() {
         return state.maxN * state.maxN;
@@ -1153,7 +1223,7 @@
       function doneCellsCount() {
         const p = getActiveProfile();
         if (!p) return 0;
-        return Object.keys(p.done).length;
+        return Object.keys(p.done).filter(isKeyForCurrentOp).length;
       }
 
       function progressPercent() {
@@ -1161,9 +1231,27 @@
         return Math.round(pct);
       }
 
+      function progressPercentFor(opName) {
+        const p = getActiveProfile();
+        if (!p) return 0;
+        const wantDivision = opName === "divide";
+        const done = Object.keys(p.done).filter(k => k.startsWith("d:") === wantDivision).length;
+        return Math.round((done / totalCells()) * 100);
+      }
+
+      // Shows each operation's progress right on the selector, e.g. "× כפל · 64%"
+      function updateOperationBadges() {
+        for (const opt of els.operation.options) {
+          const base = t(opt.value === "divide" ? "opDivide" : "opMultiply");
+          const pct = progressPercentFor(opt.value);
+          opt.textContent = pct > 0 ? `${base} · ${pct}%` : base;
+        }
+      }
+
       function buildGrid() {
         const p = getActiveProfile();
         const n = state.maxN;
+        const op = currentOp();
         els.grid.style.gridTemplateColumns = `repeat(${n + 1}, 1fr)`;
         els.grid.innerHTML = "";
 
@@ -1174,7 +1262,7 @@
           return d;
         };
 
-        els.grid.appendChild(make("×", "corner"));
+        els.grid.appendChild(make(op.symbol, "corner"));
         for (let j = 1; j <= n; j++) {
           els.grid.appendChild(make(String(j), "head"));
         }
@@ -1191,10 +1279,8 @@
             const isDone = p ? !!p.done[key] : false;
             if (isDone) d.classList.add("done");
 
-            const val = i * j;
-
             if (isDone) {
-              d.innerHTML = `<div class="mini">${val}</div><div class="submini">${i}×${j}</div>`;
+              d.innerHTML = `<div class="mini">${op.answer(i, j)}</div><div class="submini">${op.shortExpr(i, j)}</div>`;
             } else {
               d.innerHTML = ``;
               d.onclick = () => {
@@ -1203,9 +1289,9 @@
               };
             }
 
-            d.title = `${i}×${j}`;
+            d.title = op.shortExpr(i, j);
             d.addEventListener("click", () => {
-              setCurrent(i, j, true);
+              setCurrent(i, j);
             });
 
             els.grid.appendChild(d);
@@ -1243,40 +1329,6 @@
         return candidates[idx];
       }
 
-      function setFeedback(text, type) {
-        els.feedback.classList.remove("good", "bad");
-        if (type === "good") els.feedback.classList.add("good");
-        if (type === "bad") els.feedback.classList.add("bad");
-        els.feedback.textContent = text;
-      }
-
-      function simpleHint(a, b, guess) {
-        const ans = a * b;
-        const max = Math.max(a, b);
-
-        if (max === 10) return "רמז: כפל ב-10 זה להוסיף 0.";
-        if (max === 5) return "רמז: כפל ב-5 תמיד נגמר ב-0 או 5.";
-        if (max === 9) return "רמז: כפל ב-9, אפשר לחשוב 10×X ואז להוריד X.";
-        if (max === 8) return "רמז: כפל ב-8, אפשר לעשות כפול 2 שלוש פעמים.";
-        if (max === 4) return "רמז: כפל ב-4, אפשר כפול 2 פעמיים.";
-        if (max === 2) return "רמז: כפל ב-2 זה להוסיף את המספר לעצמו.";
-
-        if (typeof guess === "number" && !Number.isNaN(guess)) {
-          if (guess < ans) return "רמז: יצא לך נמוך מדי.";
-          if (guess > ans) return "רמז: יצא לך גבוה מדי.";
-        }
-        return "רמז: אפשר לפרק לכפל שאת כבר יודעת, למשל X×6 זה X×5 ועוד X.";
-      }
-
-      function setStory() {
-        const p = getActiveProfile();
-        if (!p || !state.current) return;
-        const { a, b } = state.current;
-        const base = pick(storyTemplates);
-        const extra = `(${a}×${b})`;
-        els.qStory.textContent = base + " " + extra;
-      }
-
       function awardAnimalForCell(animal) {
         const p = getActiveProfile();
         if (!p) return;
@@ -1311,7 +1363,8 @@
 
         els.activeProfileName.textContent = p ? (p.avatar + " " + p.name) : "-";
         els.progressPct.textContent = progressPercent() + "%";
-        els.streak.textContent = p ? String(p.stats.streak) : "0";
+        const streak = p ? (p.stats.streak || 0) : 0;
+        els.streak.textContent = streak >= 3 ? `${streak} 🔥` : String(streak);
         els.totalPoints.textContent = p ? String(p.stats.points || 0) : "0";
         els.animalsCount.textContent = p ? String(p.animals.length) : "0";
         if (p && p.crowns > 0) {
@@ -1322,37 +1375,26 @@
         }
 
         els.maxN.value = String(state.maxN);
+        els.operation.value = state.operation;
+        updateOperationBadges();
         els.toggleSoundBtn.textContent = state.soundEnabled ? "🔊" : "🔇";
 
         renderCollection();
       }
 
-      function setCurrent(a, b, manual) {
-        const key = cellKey(a, b);
-        const ans = a * b;
-        state.current = { a, b, ans, key };
-
-        els.qExpr.textContent = `${a} × ${b} = ?`;
-
-        setStory();
-        setFeedback(manual ? t('feedbackManual') : t('feedbackAuto'), "neutral");
-
+      function setCurrent(a, b) {
+        state.current = { a, b, key: cellKey(a, b) };
         highlightCurrentCell();
       }
 
 
       function newRound() {
         const p = getActiveProfile();
-        if (!p) {
-          setFeedback(t('feedbackSelect'), "neutral");
-          return;
-        }
+        if (!p) return;
 
         const next = pickNextCell();
         if (!next) {
           state.current = null;
-          els.qExpr.textContent = "🎉";
-          setFeedback(t('feedbackDone'), "good");
           highlightCurrentCell();
           updateUI();
           save();
@@ -1366,12 +1408,12 @@
           return;
         }
 
-        setCurrent(next.a, next.b, false);
+        setCurrent(next.a, next.b);
         updateUI();
         save();
       }
 
-      function markDone(a, b, animal, bonus = false) {
+      function markDone(a, b, animal, bonus = false, bonusWrong = false) {
         const p = getActiveProfile();
         if (!p) return;
 
@@ -1381,31 +1423,41 @@
         p.done[key] = true;
         awardAnimalForCell(animal);
         p.stats.correct += 1;
-        p.stats.streak += 1;
+        // Streak counts consecutive correct Knowledge Bonus answers; a wrong
+        // bonus resets it, skipping the bonus leaves it untouched.
+        if (bonus) {
+          p.stats.streak += 1;
+        } else if (bonusWrong) {
+          p.stats.wrong += 1;
+          p.stats.streak = 0;
+        }
 
         if (!p.stats.points) p.stats.points = 0;
         p.stats.points += (bonus ? 3 : 1);
 
-        gtag('event', 'level_end', { level_name: `${a}x${b}`, success: true });
+        gtag('event', 'level_end', { level_name: `${state.operation === "divide" ? "div_" : ""}${a}x${b}`, success: true });
         gtag('event', 'earn_virtual_currency', { value: (bonus ? 3 : 1), virtual_currency_name: "points" });
 
         buildGrid();
         updateUI();
       }
 
-      function submit() {
-        // Disabled since we use quests now
-        return;
-      }
-
-      function skip() {
-        newRound();
-      }
-
-
       function setMaxN() {
         const p = getActiveProfile();
         const v = clamp(Number(els.maxN.value), 2, 12);
+
+        // Shrinking the board prunes conquered cells outside it; ask before losing progress
+        if (p && v < state.maxN) {
+          const dropped = Object.keys(p.done).filter(key => {
+            const { a, b } = parseCellKey(key);
+            return a > v || b > v;
+          }).length;
+          if (dropped > 0 && !confirm(t('confirmShrink', { n: dropped }))) {
+            els.maxN.value = String(state.maxN);
+            return;
+          }
+        }
+
         state.maxN = v;
 
         if (p) {
@@ -1413,7 +1465,7 @@
           const newAnimals = [];
 
           for (const key of Object.keys(p.done)) {
-            const [a, b] = key.split(",").map(Number);
+            const { a, b } = parseCellKey(key);
             if (a <= v && b <= v) newDone[key] = true;
           }
 
@@ -1427,6 +1479,15 @@
         }
 
         updateProfileSettingsFromGlobal();
+        buildGrid();
+        updateUI();
+        newRound();
+      }
+
+      function setOperation() {
+        state.operation = els.operation.value === "divide" ? "divide" : "multiply";
+        updateProfileSettingsFromGlobal();
+        gtag('event', 'change_operation', { operation: state.operation });
         buildGrid();
         updateUI();
         newRound();
@@ -1447,7 +1508,6 @@
         save();
         buildGrid();
         updateUI();
-        setFeedback(t('feedbackReset'), "neutral");
         newRound();
       }
 
@@ -1470,7 +1530,8 @@
 
         for (const id of ids) {
           const p = state.profiles[id];
-          const doneCount = Object.keys(p.done || {}).length;
+          const isDiv = p.settings?.operation === "divide";
+          const doneCount = Object.keys(p.done || {}).filter(k => k.startsWith("d:") === isDiv).length;
           const denom = ((p.settings?.maxN || 10) ** 2);
           const pct = denom ? Math.round((doneCount / denom) * 100) : 0;
 
@@ -1501,13 +1562,9 @@
               state.activeProfileId = id;
               applyProfileSettingsToGlobal();
               save();
-              applyProfileSettingsToGlobal();
-              save();
               closeProfilesModal();
               buildGrid();
-              buildGrid();
               updateUI();
-              setFeedback(t('feedbackWelcome') + (getActiveProfile()?.name || ""), "neutral");
               newRound();
             }
 
@@ -1538,7 +1595,7 @@
         const avatar = els.newProfileAvatar.value || "🦊";
 
         if (!name) {
-          alert("נא לכתוב שם לפרופיל.");
+          alert(t('profileNameRequired'));
           return;
         }
 
@@ -1557,7 +1614,6 @@
 
         buildGrid();
         updateUI();
-        setFeedback("פרופיל חדש נוצר. מתחילים מסע!", "neutral");
         newRound();
       }
 
@@ -1589,17 +1645,19 @@
         if (!p) return;
 
         if (p.animals.length === 0) {
-          els.kingdomGrid.innerHTML = "<div class='note'>עדיין אין לך חיות בממלכה. כבשי תאים כדי לאסוף אותן!</div>";
+          els.kingdomGrid.innerHTML = `<div class='note'>${t('kingdomEmpty')}</div>`;
           return;
         }
 
         for (const a of p.animals) {
+          const k = a.key ? parseCellKey(a.key) : null;
+          const fact = k ? (k.division ? `${k.a * k.b} ÷ ${k.a}` : `${k.a} × ${k.b}`) : "";
           const d = document.createElement("div");
           d.className = "kCell";
           d.innerHTML = `
             <div class="kEmoji">${a.emoji}</div>
             <div class="kName">${getAnimalName(a)}</div>
-            <div class="kFact">${a.key.replace(",", " × ")}</div>
+            <div class="kFact">${fact}</div>
           `;
           els.kingdomGrid.appendChild(d);
         }
@@ -1659,11 +1717,11 @@
               <div style="font-size:20px; font-weight:900; width:30px; color:var(--accent); text-align:center;">${i + 1}</div>
               <div class="avatar">${p.avatar}</div>
               <div>
-                <div class="pName">${p.name}</div>
-                <div class="pMeta">${p.animals.length} חיות | ${Object.keys(p.done).length} תאים</div>
+                <div class="pName">${escapeHtml(p.name)}</div>
+                <div class="pMeta">${p.animals.length} ${t('scoreAnimals')} | ${Object.keys(p.done).length} ${t('cellsLabel')}</div>
               </div>
             </div>
-            <div style="font-size:22px; font-weight:1000; color:var(--good);">${p.stats.points || 0} נק׳</div>
+            <div style="font-size:22px; font-weight:1000; color:var(--good);">${p.stats.points || 0} ${t('pointsShort')}</div>
           `;
           els.leaderboardList.appendChild(d);
         });
@@ -1674,8 +1732,11 @@
         if (!p) return;
 
         p.crowns = (p.crowns || 0) + 1;
-        p.done = {};
-        p.animals = [];
+        // Prestige resets only the operation board that was just completed
+        for (const key of Object.keys(p.done)) {
+          if (isKeyForCurrentOp(key)) delete p.done[key];
+        }
+        p.animals = p.animals.filter(an => !(an.key && isKeyForCurrentOp(an.key)));
 
         gtag('event', 'prestige', { crowns_count: p.crowns });
 
@@ -1705,8 +1766,6 @@
       function init() {
         load();
         ensureAtLeastOneProfile();
-
-        els.profilesCount = document.getElementById("profilesCount");
 
         if (!state.activeProfileId || !state.profiles[state.activeProfileId]) {
           state.activeProfileId = Object.keys(state.profiles)[0] || null;

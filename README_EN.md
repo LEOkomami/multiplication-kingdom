@@ -19,7 +19,10 @@ Instead of just entering numbers, every cell on the grid is a visual "Quest":
 
 ### 4. Scoring & Knowledge Bonus
 - **Standard Conquest**: Complete a mini-game to earn 1 point and an animal for your collection.
-- **Knowledge Bonus**: If you solve the multiplication fact numerically in the bonus box before finishing the quest, you earn **3 points!**
+- **Knowledge Bonus**: If you solve the fact numerically in the bonus box before finishing the quest, you earn **3 points!**
+
+### 5. Division Mode ➗
+Next to the board-size selector there is an operation selector: **multiply or divide**. In division mode every cell presents a remainder-free division fact (e.g. 12 ÷ 3), and the success screen also shows the fact family (3 × 4 = 12) to reinforce the link between the two operations. Each operation has its own board progress and crowns, while animals and points are shared.
 
 ## 💻 Hardware & Requirements
 - **Optimization**: Specifically designed for **Tablets** and Desktops.
