@@ -82,6 +82,7 @@
           <span class="pill"><span data-t="progressLabel">כיבוש:</span> <b id="progressPct">0%</b></span>
           <span class="pill"><span data-t="streakLabel">רצף בונוס:</span> <b id="streak">0</b></span>
         </div>
+        <a id="examPrepShortcut" class="btn warn examShortcutBtn" href="../abc-kingdom/index.html?mode=exam" data-t="examShortcutBtn">📝 הכנה למבחן באנגלית 30.11</a>
       </div>
 
       <div class="hd">
@@ -1797,6 +1798,11 @@
 
         applyProfileSettingsToGlobal();
         wire();
+
+        const examLink = document.getElementById("examPrepShortcut");
+        if (examLink && location.hostname.endsWith("github.io")) {
+          examLink.href = "/abc-kingdom/?mode=exam";
+        }
 
         // Init Language
         setLanguage(state.lang || "he");

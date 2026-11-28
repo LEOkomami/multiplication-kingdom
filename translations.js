@@ -153,6 +153,7 @@ const translations = {
         help_firefly: "הגחליליות עפות במהירות. נסו לתפוס את מספר הגחליליות הדרוש כדי לנצח.",
         help_potion: "צריך להכין שיקוי קסם! לחצו על המרכיבים (צמחים, פטריות) כדי להוסיף אותם לסיר.",
         help_leaf: "הזיזו את העלים הצידה כדי לחשוף את החיה שמתחבאת מתחתיהם.",
+        examShortcutBtn: "📝 הכנה למבחן באנגלית 30.11",
     },
     en: {
         dir: "ltr",
@@ -308,6 +309,7 @@ const translations = {
         help_firefly: "The fireflies fly fast. Try to catch the required number of fireflies to win.",
         help_potion: "A magic potion needs to be made! Click on the ingredients to add them to the cauldron.",
         help_leaf: "Move the leaves aside to reveal the animal hiding underneath.",
+        examShortcutBtn: "📝 English Test Prep 30.11",
     },
     de: {
         dir: "ltr",
@@ -463,5 +465,6 @@ const translations = {
         help_firefly: "Die Glühwürmchen fliegen schnell. Versuchen Sie, die erforderliche Anzahl an Glühwürmchen zu fangen.",
         help_potion: "Ein Zaubertrank muss her! Klicken Sie auf die Zutaten, um sie in den Kessel zu geben.",
         help_leaf: "Schieben Sie die Blätter beiseite, um das Tier zu finden, das sich darunter versteckt.",
+        examShortcutBtn: "📝 Englisch-Testtraining 30.11",
     }
 };

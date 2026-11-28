@@ -797,3 +797,12 @@ select option {
     margin-bottom: 10px;
     text-shadow: 0 0 20px rgba(255, 209, 102, 0.4);
 }
+
+.examShortcutBtn {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-color: rgba(255, 209, 102, .45);
+    color: var(--accent);
+}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'multi-kingdom-v33';
+const CACHE_NAME = 'multi-kingdom-v34';
 const ASSETS = [
     './',
     './index.html',
