@@ -41,8 +41,8 @@
   <link rel="apple-touch-icon" href="icon-512.png">
   <link rel="manifest" href="manifest.json">
   <title>ממלכת הכפל - הרפתקת חיות</title>
-  <link rel="stylesheet" href="style.css?v=36">
-  <script src="translations.js?v=35"></script>
+  <link rel="stylesheet" href="style.css?v=37">
+  <script src="translations.js?v=37"></script>
 </head>
 
 <body>
@@ -82,9 +82,8 @@
           <span class="pill"><span data-t="progressLabel">כיבוש:</span> <b id="progressPct">0%</b></span>
           <span class="pill"><span data-t="streakLabel">רצף בונוס:</span> <b id="streak">0</b></span>
         </div>
-        <a id="examPrepShortcut" class="btn warn examShortcutBtn" href="../abc-kingdom/index.html?mode=exam" data-t="examShortcutBtn">📝 הכנה למבחן באנגלית 30.11</a>
+        <button class="btn warn" id="mathExamBtn" type="button">📝 הכנה למבחן במתמטיקה 27.12</button>
       </div>
-      <div class="hd"><button class="btn warn" id="mathExamBtn" type="button">📝 הכנה למבחן במתמטיקה 27.12</button></div>
       <div id="mathExamView" hidden></div>
       <div id="mathGameView">
       <div class="hd">
@@ -1805,11 +1804,6 @@
 
         applyProfileSettingsToGlobal();
         wire();
-
-        const examLink = document.getElementById("examPrepShortcut");
-        if (examLink && location.hostname.endsWith("github.io")) {
-          examLink.href = "/abc-kingdom/?mode=exam";
-        }
 
         // Init Language
         setLanguage(state.lang || "he");

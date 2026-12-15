@@ -1,10 +1,10 @@
-const CACHE_NAME = 'multi-kingdom-v36';
+const CACHE_NAME = 'multi-kingdom-v37';
 const ASSETS = [
     './',
     './index.html',
     './math-exam.js?v=1',
-    './style.css?v=36',
-    './translations.js?v=35',
+    './style.css?v=37',
+    './translations.js?v=37',
     './manifest.json',
     './icon-512.png'
 ];
@@ -23,7 +23,7 @@ self.addEventListener('activate', (e) => {
         caches.keys().then((keys) => {
             return Promise.all(
                 keys.map((key) => {
-                    if (key !== CACHE_NAME) {
+                    if (key.startsWith('multi-kingdom-v') && key !== CACHE_NAME) {
                         return caches.delete(key);
                     }
                 })

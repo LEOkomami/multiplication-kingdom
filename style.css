@@ -798,14 +798,6 @@ select option {
     text-shadow: 0 0 20px rgba(255, 209, 102, 0.4);
 }
 
-.examShortcutBtn {
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    border-color: rgba(255, 209, 102, .45);
-    color: var(--accent);
-}
 /* Mathematics exam practice */
 #mathExamView { padding: 4px 18px 24px; direction: rtl; }
 #mathExamView h2 { margin: 18px 0 8px; }
