@@ -806,3 +806,14 @@ select option {
     border-color: rgba(255, 209, 102, .45);
     color: var(--accent);
 }
+/* Mathematics exam practice */
+#mathExamView { padding: 4px 18px 24px; direction: rtl; }
+#mathExamView h2 { margin: 18px 0 8px; }
+.mathExamGrid, .mathChoices { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 18px 0; }
+.mathTopic, .mathChoice { min-height: 62px; white-space: normal; font-size: 17px; }
+.mathPrompt { font-size: 22px; line-height: 1.6; font-weight: 800; padding: 18px; border: 1px solid var(--glassBorder); border-radius: 12px; background: var(--panel2); }
+.mathFeedback { min-height: 1.5em; font-size: 17px; line-height: 1.5; font-weight: 700; }
+.mathGood { color: var(--good); }
+.mathBad { color: #ff9aaa; }
+.mathCanvas { display: block; width: 100%; max-width: 600px; height: auto; margin: 14px 0; background: #101b37; border: 2px solid var(--muted); border-radius: 12px; touch-action: none; }
+#mathExamView button:focus-visible, #mathExamView select:focus-visible { outline: 3px solid var(--warn); outline-offset: 3px; }

@@ -41,7 +41,7 @@
   <link rel="apple-touch-icon" href="icon-512.png">
   <link rel="manifest" href="manifest.json">
   <title>ממלכת הכפל - הרפתקת חיות</title>
-  <link rel="stylesheet" href="style.css?v=35">
+  <link rel="stylesheet" href="style.css?v=36">
   <script src="translations.js?v=35"></script>
 </head>
 
@@ -84,7 +84,9 @@
         </div>
         <a id="examPrepShortcut" class="btn warn examShortcutBtn" href="../abc-kingdom/index.html?mode=exam" data-t="examShortcutBtn">📝 הכנה למבחן באנגלית 30.11</a>
       </div>
-
+      <div class="hd"><button class="btn warn" id="mathExamBtn" type="button">📝 הכנה למבחן במתמטיקה 27.12</button></div>
+      <div id="mathExamView" hidden></div>
+      <div id="mathGameView">
       <div class="hd">
         <div class="select">
           <label class="pill">
@@ -108,6 +110,7 @@
 
       <div class="gridWrap">
         <div id="grid" class="grid" aria-label="Multiplication grid"></div>
+      </div>
       </div>
     </section>
 
@@ -365,6 +368,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js" integrity="sha384-HAH79XdRvHr6axVGh4xQWVCp14kcd32bNk4Xu0sHDHtFQ42n6BAM8ykvB47dGz6D" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
+  <script src="math-exam.js?v=1"></script>
   <script>
     (function () {
       const STORAGE_KEY = "mul_kingdom_v1";
@@ -1385,6 +1389,7 @@
 
       function updateUI() {
         const p = getActiveProfile();
+        if (window.MathExam) MathExam.profileChanged();
 
         els.activeProfileName.textContent = p ? (p.avatar + " " + p.name) : "-";
         els.progressPct.textContent = progressPercent() + "%";
@@ -1529,6 +1534,8 @@
         p.done = {};
         p.animals = [];
         p.stats = { correct: 0, wrong: 0, streak: 0, points: 0 };
+        delete p.mathExam2712;
+        if (window.MathExam) MathExam.reset();
 
         save();
         buildGrid();
@@ -1811,6 +1818,7 @@
         updateUI();
 
         showWelcome();
+        if (window.MathExam) MathExam.init({ getProfile: getActiveProfile, save, updateUI });
       }
 
       init();
