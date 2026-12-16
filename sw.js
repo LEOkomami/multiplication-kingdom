@@ -1,8 +1,8 @@
-const CACHE_NAME = 'multi-kingdom-v37';
+const CACHE_NAME = 'multi-kingdom-v38';
 const ASSETS = [
     './',
     './index.html',
-    './math-exam.js?v=1',
+    './math-exam.js?v=2',
     './style.css?v=37',
     './translations.js?v=37',
     './manifest.json',
