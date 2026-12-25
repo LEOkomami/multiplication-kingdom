@@ -1,9 +1,10 @@
-const CACHE_NAME = 'multi-kingdom-v39';
+const CACHE_NAME = 'multi-kingdom-v40';
 const ASSETS = [
     './',
     './index.html',
     './math-exam.js?v=3',
-    './style.css?v=37',
+    './device-check.js',
+    './style.css?v=40',
     './translations.js?v=37',
     './manifest.json',
     './icon-512.png'

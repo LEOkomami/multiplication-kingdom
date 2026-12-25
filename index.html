@@ -41,18 +41,18 @@
   <link rel="apple-touch-icon" href="icon-512.png">
   <link rel="manifest" href="manifest.json">
   <title>ממלכת הכפל - הרפתקת חיות</title>
-  <link rel="stylesheet" href="style.css?v=37">
+  <script src="device-check.js"></script>
+  <link rel="stylesheet" href="style.css?v=40">
   <script src="translations.js?v=37"></script>
 </head>
 
 <body>
-  <div id="mobileBlock">
-    <div style="font-size: 60px; margin-bottom: 20px;">📱</div>
-    <h2 style="margin-bottom: 10px;">ממלכת הכפל</h2>
-    <p style="font-size: 18px; font-weight: 700; color: var(--muted);">המשחק מותאם למחשבים ולטאבלטים בלבד.</p>
-    <p style="font-size: 14px; color: var(--muted); margin-top: 10px;">נא לפתוח את האתר ממכשיר עם מסך גדול יותר כדי
-      לשחק.</p>
-  </div>
+  <section id="mobileBlock" lang="he" dir="rtl" aria-labelledby="mobileTitle">
+    <div aria-hidden="true">📱</div>
+    <h2 id="mobileTitle">משחקי הממלכה</h2>
+    <p>המשחק מותאם למחשבים ולטאבלטים בלבד.</p>
+    <p>נא לפתוח את האתר ממכשיר עם מסך גדול יותר כדי לשחק.</p>
+  </section>
   <header>
     <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap;">
       <div>
@@ -370,6 +370,7 @@
   <script src="math-exam.js?v=3"></script>
   <script>
     (function () {
+      if (document.documentElement.classList.contains('phone')) return;
       const STORAGE_KEY = "mul_kingdom_v1";
 
       const els = {
