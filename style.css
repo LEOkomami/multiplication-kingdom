@@ -811,5 +811,103 @@ select option {
 .mathFeedback { min-height: 1.5em; font-size: 17px; line-height: 1.5; font-weight: 700; }
 .mathGood { color: var(--good); }
 .mathBad { color: #ff9aaa; }
-.mathCanvas { display: block; width: 100%; max-width: 600px; height: auto; margin: 14px 0; background: #101b37; border: 2px solid var(--muted); border-radius: 12px; touch-action: none; }
-#mathExamView button:focus-visible, #mathExamView select:focus-visible { outline: 3px solid var(--warn); outline-offset: 3px; }
+#mathExamView h3 { margin: 18px 0 10px; font-size: 18px; }
+#mathExamView .btn { font-family: inherit; }
+#mathExamView :disabled { cursor: default; }
+#mathExamView :focus-visible { outline: 3px solid var(--warn); outline-offset: 3px; }
+.examNav, .examSummary, .examActions, .blockTools {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+}
+.examNav, .examSummary {
+    margin-top: 10px; justify-content: space-between; color: var(--muted); font-weight: 700;
+}
+.examSummary { padding-bottom: 12px; border-bottom: 1px solid var(--glassBorder); }
+#mathExamView .btn.warn, .examActions button, .blockTools button {
+    min-height: 44px; min-width: 44px; font-size: 16px;
+}
+.examSheets, #mathExamView .mathExamGrid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0;
+}
+#mathExamView .examSet {
+    text-align: start; background: #19284e; border-color: #415789; padding: 14px; line-height: 1.45;
+}
+#mathExamView .examSet:hover { background: var(--cellHi); }
+.examSet strong { display: block; font-size: 18px; color: var(--warn); margin-bottom: 4px; }
+.examSet span { font-size: 15px; color: #d7e1ff; font-weight: 500; }
+.examGuide, .examReview { line-height: 1.55; font-size: 17px; margin: 8px 0; }
+.examReview { padding-inline-start: 24px; }
+.examReview li { margin: 14px 0; }
+.examReview li div { color: #cddcff; }
+.examEntry { text-align: center; }
+.blockExample summary { color: var(--warn); font-weight: 700; cursor: pointer; }
+.blockExample p { margin: 6px 0; line-height: 1.5; }
+.examActions { justify-content: center; margin: 10px 0; }
+.entryRow {
+    display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+    font-size: clamp(18px, 2vw, 23px); font-weight: 750; gap: 10px; margin: 16px 0;
+    font-variant-numeric: tabular-nums;
+}
+.entryRow label { display: grid; gap: 6px; justify-items: center; font-size: 16px; }
+.entryRow[dir="ltr"] { flex-wrap: nowrap; gap: clamp(4px, .6vw, 10px); }
+.entryRow[dir="ltr"] span { white-space: nowrap; }
+#mathExamView .entryRow input {
+    box-sizing: border-box; min-width: 0; width: 5.2em; min-height: 48px; padding: 6px;
+    background: #0c142b; border: 2px solid #8099d8; border-radius: 9px;
+    color: var(--text); text-align: center; font: 700 21px var(--font);
+}
+#mathExamView .entryRow input:disabled { color: var(--good); border-color: var(--good); }
+#mathExamView .wordEntry label { width: min(100%, 510px); }
+#mathExamView .wordEntry input { width: 100%; }
+.examBlocks {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 8px auto; max-width: 610px; background: var(--panel2);
+    border: 1px solid var(--glassBorder); border-radius: 12px;
+}
+.blockColumn { padding: 8px 4px; }
+.blockColumn + .blockColumn { border-left: 1px solid var(--glassBorder); }
+.blockColumn strong { display: block; direction: rtl; font-size: 16px; }
+.blockMarks {
+    display: flex; flex-wrap: wrap; gap: 5px; min-height: 70px; align-items: center;
+    justify-content: center; align-content: center; padding-block: 4px;
+}
+.blockMark { display: block; background: currentColor; color: var(--text); }
+.blockMark.extra { color: var(--warn); }
+.block0 { width: 26px; height: 26px; border: 3px solid currentColor; background: none; border-radius: 3px; }
+.block1, .block2 { width: 4px; height: 36px; border-radius: 4px; }
+.block2 { height: 12px; }
+.blockTools { justify-content: center; }
+#mathExamView .blockTools .btn { padding: 0; font-size: 23px; }
+.blockTools button:disabled { opacity: .35; }
+.examAxis {
+    display: flex; justify-content: space-between; direction: ltr;
+    border-top: 3px solid #dce6ff; margin: 56px 40px 44px; height: 0;
+}
+.examAxis span {
+    position: relative; width: 0; height: 0; font-size: 18px; font-weight: 800;
+    white-space: nowrap; display: flex; justify-content: center; padding-top: 12px;
+}
+.examAxis span::before {
+    content: ''; position: absolute; width: 3px; height: 20px;
+    inset-block-start: -11px; background: #dce6ff;
+}
+.examAxis .examMarker { color: var(--warn); font-size: 24px; bottom: 58px; }
+.examAxis .examMarker::before { background: var(--warn); inset-block-start: 47px; width: 5px; }
+.examAngle { display: block; width: min(100%, 275px); height: auto; margin: 10px auto; }
+.examSketch { text-align: center; }
+.examDots {
+    display: grid; grid-template-columns: repeat(9, 1fr); position: relative;
+    width: min(100%, 432px); margin: 0 auto; background: var(--panel2); border-radius: 12px;
+}
+.examDots canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.examDot {
+    position: relative; display: grid; place-items: center; aspect-ratio: 1; padding: 0;
+    background: transparent; border: none; cursor: pointer; touch-action: manipulation;
+}
+.examDot::before { content: ''; width: 9px; height: 9px; background: #90a8dc; border-radius: 50%; }
+.examDot[aria-pressed=true]::before, .examDot:enabled:hover::before { width: 16px; height: 16px; background: var(--warn); }
+.examDot.vertex::before { background: var(--good); }
+@media (max-width: 720px) {
+    .examSheets, #mathExamView .mathExamGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .entryRow { gap: 5px; }
+    #mathExamView .entryRow input { width: 4.6em; font-size: 18px; }
+}

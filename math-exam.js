@@ -178,65 +178,190 @@
   const shuffle = arr => arr.map(v=>({v,sort:Math.random()})).sort((a,b)=>a.sort-b.sort).map(x=>x.v);
   const el = (tag, text, cls) => { const n=document.createElement(tag); if(text!==undefined)n.textContent=text; if(cls)n.className=cls; return n; };
   function button(text, fn, cls='btn') { const b=el('button',text,cls); b.type='button'; b.addEventListener('click',fn); return b; }
-  function progress() { const p=api.getProfile(); if(!p.mathExam2712) p.mathExam2712={completed:{},best:0}; return p.mathExam2712; }
+  const sheets = window.createMathWorksheets({math, el, button});
+  const missions = [...topics, ...sheets.sets];
+  const sample = items => items[Math.floor(Math.random() * items.length)];
+
+  function progress() {
+    const profile = api.getProfile();
+    if (!profile.mathExam2712) profile.mathExam2712 = { completed: {}, best: 0 };
+    return profile.mathExam2712;
+  }
+
   function board() {
-    current=null; view.replaceChildren(); const p=progress();
-    view.append(el('h2','הכנה למבחן במתמטיקה · 27.12'),el('p','בחרו נושא לתרגול, ואז נסו את מבחן התרגול. כל התשובות כוללות הסבר.','note'));
-    const grid=el('div',undefined,'mathExamGrid');
-    topics.forEach(t=>{ const b=button(`${t.icon} ${t.name}${p.completed[t.id]?' ✓':''}`,()=>start(t.id),'btn mathTopic'); grid.append(b); });
-    grid.append(button('📝 מבחן תרגול מעורב',()=>start('mock'),'btn warn mathTopic'),button('✏️ שרטוט זוויות',drawing,'btn mathTopic')); view.append(grid);
-    view.append(el('p',`משימות שהושלמו: ${Object.keys(p.completed).filter(k=>k!=='mock').length}/${topics.length} · השיא במבחן: ${p.best}/9`,'note'));
+    current = null;
+    view.replaceChildren();
+    const p = progress();
+    const done = missions.filter(t => p.completed[t.id]).length;
+    view.append(el('h2', 'הכנה למבחן במתמטיקה · 27.12'));
+    const summary = el('div', undefined, 'examSummary');
+    summary.append(
+      el('span', 'משימות שהושלמו: ' + math(done + '/' + missions.length)),
+      el('span', 'השיא במבחן: ' + math(p.best + '/' + topics.length)),
+      button('מבחן תרגול מעורב · 9 שאלות', () => start('mock'), 'btn warn')
+    );
+    view.append(summary, el('h3', 'מתרגלים כמו בכיתה'));
+    const sets = el('div', undefined, 'examSheets');
+    const descriptions = {
+      blocks: 'מוסיפים מאות, עשרות ויחידות וכותבים תרגיל',
+      notebook: 'כותבים את 5,936 במילים, משלימים סדרות ומפרקים את 276',
+      draw: 'מסמנים שלוש נקודות ובודקים את הזווית'
+    };
+    for (const set of sheets.sets) {
+      const b = button('', () => start(set.id), 'btn examSet');
+      b.append(el('strong', set.name + (p.completed[set.id] ? ' ✓' : '')), el('span', descriptions[set.id]));
+      sets.append(b);
+    }
+    view.append(sets, el('h3', 'תרגול לפי נושא'));
+    const grid = el('div', undefined, 'mathExamGrid');
+    for (const topic of topics) {
+      const title = topic.icon + ' ' + topic.name + (p.completed[topic.id] ? ' ✓' : '');
+      grid.append(button(title, () => start(topic.id), 'btn mathTopic'));
+    }
+    view.append(grid);
   }
+
   function start(id) {
-    const isMock=id==='mock'; let questions=isMock?topics.map(t=>({topic:t.name,q:t.questions[Math.floor(Math.random()*t.questions.length)]})):shuffle(topics.find(t=>t.id===id).questions).map(q=>({topic:topics.find(t=>t.id===id).name,q}));
-    if(isMock) questions=shuffle(questions); current={id,questions,index:0,first:0,wrong:false,review:[]}; renderQuestion();
+    let questions;
+    if (id === 'mock') {
+      // Keep the original nine-topic score scale, mixing written and visual work into each test.
+      questions = shuffle(topics.map(topic => {
+        const extra = sheets.byTopic[topic.id];
+        const pool = extra && (['place', 'series', 'angles'].includes(topic.id) || Math.random() < 0.5)
+          ? extra : topic.questions;
+        return {topic: topic.name, q: sample(pool)};
+      }));
+    } else {
+      const mission = missions.find(t => t.id === id);
+      const extra = sheets.byTopic[id] || [];
+      // Keep the worksheets in teaching order. Short topic drills use a sample of longer sets.
+      const practice = id === 'angles'
+        ? [sample(extra.filter(q => q.degrees)), sample(extra.filter(q => q.draw))]
+        : shuffle(extra).slice(0, 2);
+      const items = sheets.sets.includes(mission) ? mission.questions :
+        shuffle([...mission.questions, ...practice]);
+      questions = items.map(q => ({topic: mission.name, q}));
+    }
+    current = {id, questions, index: 0, first: 0, wrong: false, review: []};
+    renderQuestion();
   }
+
   function renderQuestion() {
-    const c=current, item=c.questions[c.index], q=item.q; view.replaceChildren();
-    view.append(button('← חזרה לנושאים',board),el('h2',c.id==='mock'?'מבחן תרגול מעורב':item.topic),el('p',`שאלה ${c.index+1} מתוך ${c.questions.length} · ${item.topic}`,'note'));
-    view.append(el('div', q.prompt, 'mathPrompt'));
-    const choices = el('div', undefined, 'mathChoices');
+    const c = current;
+    const {topic, q} = c.questions[c.index];
+    const nav = el('div', undefined, 'examNav');
+    nav.append(button('חזרה לנושאים', board),
+      el('span', 'שאלה ' + (c.index + 1) + ' מתוך ' + c.questions.length));
+    const heading = el('h2', c.id === 'mock' ? 'מבחן תרגול · ' + topic : topic);
+    const prompt = el('div', q.prompt, 'mathPrompt');
+    view.replaceChildren(nav, heading, prompt);
+    if (q.offset || q.degrees) view.append(sheets.diagram(q));
     const feedback = el('p', '', 'mathFeedback');
     feedback.setAttribute('aria-live', 'polite');
+    let locked = false;
+    let controls;
 
-    function pick(label) {
-      if (label !== q.options[0]) {
-        if (!c.wrong) c.review.push(`${item.topic}: ${q.prompt} ${q.explanation}`);
-        feedback.textContent = c.wrong ? 'בואו נפתור יחד. ' + q.explanation : 'נסו שוב. ' + q.hint;
-        feedback.className = 'mathFeedback mathBad';
+    function warn(text) {
+      feedback.textContent = text;
+      feedback.className = 'mathFeedback mathBad';
+    }
+
+    function submit(correct, detail = '') {
+      if (locked || c !== current) return;
+      if (!correct) {
+        if (!c.wrong) c.review.push({topic, q});
+        const guidance = c.wrong && !q.draw ? 'בואו נפתור יחד. ' + q.explanation : 'נסו שוב. ' + q.hint;
+        warn(detail + guidance);
         c.wrong = true;
         return;
       }
+      locked = true;
       if (!c.wrong) c.first++;
-      choices.querySelectorAll('button').forEach(b => b.disabled = true);
+      controls.querySelectorAll('button, input').forEach(control => control.disabled = true);
       feedback.textContent = 'נכון! ' + q.explanation;
       feedback.className = 'mathFeedback mathGood';
-      view.append(button(c.index + 1 === c.questions.length ? 'לסיכום' : 'לשאלה הבאה', () => {
+      const next = button(c.index + 1 === c.questions.length ? 'לסיכום' : 'לשאלה הבאה', () => {
         c.index++;
         c.wrong = false;
         if (c.index < c.questions.length) renderQuestion();
         else finish();
-      }, 'btn warn'));
+      }, 'btn warn');
+      view.append(next);
+      next.focus({preventScroll:true});
+      next.scrollIntoView({block:'nearest'});
     }
 
-    for (const label of shuffle(q.options)) {
-      choices.append(button(label, () => pick(label), 'btn mathChoice'));
+    if (q.options) {
+      controls = el('div', undefined, 'mathChoices');
+      for (const label of shuffle(q.options)) {
+        controls.append(button(label, () => submit(label === q.options[0]), 'btn mathChoice'));
+      }
+    } else {
+      controls = sheets.render(q, submit, warn);
     }
-    view.append(choices, feedback);
+    view.append(controls, feedback);
+    if (nav.getBoundingClientRect().top < 0) nav.scrollIntoView({block:'start'});
   }
+
   function finish() {
-    const c=current,p=progress(),first=!p.completed[c.id]; p.completed[c.id]=true; if(c.id==='mock')p.best=Math.max(p.best,c.first); if(first){api.getProfile().stats.points+=c.id==='mock'?35:20; api.updateUI();} api.save();
-    view.replaceChildren(el('h2','כל הכבוד! 🌟'),el('p',`עניתם נכון בניסיון הראשון על ${c.first} מתוך ${c.questions.length} שאלות.`,'mathPrompt'),el('p',first?`קיבלתם ${c.id==='mock'?35:20} נקודות!`:'המשימה כבר הושלמה בעבר.','note'));
-    if(c.review.length){view.append(el('h3','כדאי לחזור על:')); const list=el('ul'); c.review.forEach(x=>list.append(el('li',x))); view.append(list);}
-    view.append(button('חזרה לנושאים',board,'btn warn'));
+    const c = current;
+    const p = progress();
+    const first = !p.completed[c.id];
+    const points = c.id === 'mock' ? 35 : 20;
+    p.completed[c.id] = true;
+    if (c.id === 'mock') p.best = Math.max(p.best, c.first);
+    if (first) {
+      api.getProfile().stats.points += points;
+      api.updateUI();
+    }
+    api.save();
+    view.replaceChildren(el('h2', 'כל הכבוד! 🌟'),
+      el('p', 'עניתם נכון בניסיון הראשון על ' + c.first + ' מתוך ' + c.questions.length + ' שאלות.', 'mathPrompt'),
+      el('p', first ? 'קיבלתם ' + points + ' נקודות!' : 'המשימה כבר הושלמה בעבר.', 'note'));
+    const actions = el('div', undefined, 'examActions');
+    actions.append(button('חזרה לנושאים', board, 'btn warn'), button('תרגול נוסף', () => start(c.id)));
+    view.append(actions);
+    if (c.review.length) {
+      view.append(el('h3', 'כדאי לחזור על השאלות האלה'));
+      const list = el('ol', undefined, 'examReview');
+      for (const {topic, q} of c.review) {
+        const item = el('li');
+        item.append(el('strong', topic + ' · ' + q.prompt));
+        if (q.offset || q.degrees) item.append(sheets.diagram(q));
+        item.append(el('div', q.explanation));
+        list.append(item);
+      }
+      view.append(list);
+    }
   }
-  function drawing() {
-    current=null; view.replaceChildren(); view.append(button('← חזרה לנושאים',board),el('h2','משרטטים זוויות'),el('p','בחרו סוג זווית ולחצו שלוש פעמים על משטח השרטוט. הלחיצה הראשונה מתחילה קו. הלחיצה השנייה מסמנת את הפינה (הקודקוד). הלחיצה השלישית מציירת את הקו השני.','note'));
-    const select=el('select'); select.setAttribute('aria-label','סוג הזווית לשרטוט'); ['חדה','ישרה','קהה'].forEach(x=>select.append(new Option('זווית '+x,x))); view.append(select);
-    const canvas=el('canvas',undefined,'mathCanvas'); canvas.width=600;canvas.height=300;canvas.setAttribute('aria-label','משטח לשרטוט זווית'); view.append(canvas); const context=canvas.getContext('2d');let points=[];
-    const hint=el('p','זווית חדה צרה יותר מפינה של דף מלבני. היא קטנה מ־90 מעלות.','note'); view.append(hint); select.addEventListener('change',()=>{hint.textContent=({חדה:'זווית חדה צרה יותר מפינה של דף מלבני. היא קטנה מ־90 מעלות.',ישרה:'זווית ישרה היא כמו פינה של דף מלבני. גודלה 90 מעלות.',קהה:'זווית קהה רחבה יותר מפינה של דף מלבני. היא גדולה מ־90 מעלות וקטנה מ־180 מעלות.'})[select.value];});
-    canvas.addEventListener('pointerdown',e=>{if(points.length===3)points=[];const rect=canvas.getBoundingClientRect();points.push([(e.clientX-rect.left)*canvas.width/rect.width,(e.clientY-rect.top)*canvas.height/rect.height]); context.clearRect(0,0,canvas.width,canvas.height);context.strokeStyle='#ffd166';context.fillStyle='#ffd166';context.lineWidth=5;context.lineCap='round';context.beginPath(); points.forEach((p,i)=>i?context.lineTo(...p):context.moveTo(...p));context.stroke();points.forEach(p=>{context.beginPath();context.arc(...p,5,0,Math.PI*2);context.fill();});});
-    view.append(button('ניקוי השרטוט',()=>{points=[];context.clearRect(0,0,canvas.width,canvas.height);}));view.append(el('p','בדקו את השרטוט בעצמכם לפי הרמז. לחיצה נוספת מתחילה שרטוט חדש.','note'));
-  }
-  window.MathExam={reset(){if(view && !view.hidden)board();},profileChanged(){if(!api)return; const p=api.getProfile(); if(p!==activeProfile){activeProfile=p; if(view && !view.hidden)board();}},init(bridge){api=bridge;activeProfile=api.getProfile();view=document.getElementById('mathExamView');game=document.getElementById('mathGameView');toggle=document.getElementById('mathExamBtn');if(!view||!game||!toggle)return;toggle.addEventListener('click',()=>{const show=view.hidden; view.hidden=!show;game.hidden=show;toggle.textContent=show?'🎮 חזרה למשחק הכפל':'📝 הכנה למבחן במתמטיקה 27.12';if(show)board();});if(new URLSearchParams(location.search).get('mode')==='exam')toggle.click();}};
+
+  window.MathExam = {
+    reset() { if (view && !view.hidden) board(); },
+    profileChanged() {
+      if (!api) return;
+      const profile = api.getProfile();
+      if (profile !== activeProfile) {
+        activeProfile = profile;
+        if (view && !view.hidden) board();
+      }
+    },
+    init(bridge) {
+      api = bridge;
+      activeProfile = api.getProfile();
+      view = document.getElementById('mathExamView');
+      game = document.getElementById('mathGameView');
+      toggle = document.getElementById('mathExamBtn');
+      if (!view || !game || !toggle) return;
+      view.lang = 'he';
+      toggle.addEventListener('click', () => {
+        const show = view.hidden;
+        view.hidden = !show;
+        game.hidden = show;
+        toggle.textContent = show ? '🎮 חזרה למשחק הכפל' : '📝 הכנה למבחן במתמטיקה 27.12';
+        if (show) board();
+        else current = null;
+      });
+      if (new URLSearchParams(location.search).get('mode') === 'exam') toggle.click();
+    }
+  };
 })();

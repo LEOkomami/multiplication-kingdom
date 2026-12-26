@@ -1,10 +1,11 @@
-const CACHE_NAME = 'multi-kingdom-v40';
+const CACHE_NAME = 'multi-kingdom-v41';
 const ASSETS = [
     './',
     './index.html',
-    './math-exam.js?v=3',
+    './math-worksheets.js?v=1',
+    './math-exam.js?v=4',
     './device-check.js',
-    './style.css?v=40',
+    './style.css?v=41',
     './translations.js?v=37',
     './manifest.json',
     './icon-512.png'
@@ -52,7 +53,12 @@ self.addEventListener('fetch', (e) => {
                     }
                     return res;
                 })
-                .catch(() => caches.match(e.request))
+                .catch(async () => {
+                    const cache = await caches.open(CACHE_NAME);
+                    const cached = await cache.match(e.request);
+                    if (cached || e.request.mode !== 'navigate') return cached || Response.error();
+                    return cache.match('./index.html');
+                })
         );
         return;
     }
